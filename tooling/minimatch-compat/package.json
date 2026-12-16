@@ -1,6 +1,6 @@
 {
   "name": "minimatch",
-  "version": "11.0.4",
+  "version": "11.0.13",
   "private": true,
   "description": "Build-only legacy lint API facade over the patched minimatch engine",
   "type": "commonjs",
@@ -9,6 +9,6 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@portfolio/minimatch-engine": "npm:minimatch@11.0.4"
+    "@portfolio/minimatch-engine": "npm:minimatch@11.0.13"
   }
 }

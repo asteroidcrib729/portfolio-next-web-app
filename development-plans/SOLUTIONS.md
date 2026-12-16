@@ -243,3 +243,13 @@ Remove this compatibility layer when every lint consumer supports patched APIs n
 - Keep `@playwright/test` pinned at `"1.64.1"` in `package.json` so Firefox `e2e/studio-accessibility.spec.ts` retains complete `axe-core`, `ariaSnapshot`, and `aria-labelledby` coverage without degrading ARIA semantics or weakening accessibility checks.
 - Add an explicit `ignore` rule for `@playwright/test` `versions: ["1.65.x"]` in `.github/dependabot.yml` referencing Mozilla Bug 2090055 and Playwright #44135 so Dependabot skips `1.65.x` and resumes automatically with `1.66.0`.
 - Apply all safe compatible updates (`dotenv`, `geist`, `lucide-react`, `motion`, `@tailwindcss/postcss`, `tailwindcss`, `@vitejs/plugin-react`, `prettier`, `vite`, `vitest`, and `jsdom`), refresh `package-lock.json`, and run `npm ci`, `npm audit`, `npm run check`, and cross-browser E2E gates.
+
+## Dependency Security Follow-up: December 17, 2026
+
+### SOL-016: Synchronize Security Overrides and Upgrade Toolchain to Latest Stable Releases
+
+- Refresh transitive `cross-spawn` to `7.1.2` in `package-lock.json`.
+- Add `"@prisma/config": { "effect": "3.22.6" }` under root `overrides` to resolve `GHSA-7589-6fvf-x4pw` with the latest patched `3.22.x` release while preserving latest stable Prisma `7.10.1` (`8.0.0-rc.43` remains a release candidate).
+- Synchronize `tooling/minimatch-compat` (`version` and `@portfolio/minimatch-engine`), root `minimatch`, and `src/test/minimatchCompatibility.test.ts` to `11.0.13`, keeping `@typescript-eslint/typescript-estree` deduped onto the same patched baseline without modifying lint rules or audit thresholds.
+- Upgrade application and test dependencies to latest compatible stable versions (`next` and `eslint-config-next` `16.5.2`, `geist` `1.10.0`, `lucide-react` `1.93.0`, `motion` `15.0.3`, `tailwind-merge` `3.7.3`, `@playwright/test` `1.66.0`, `@testing-library/jest-dom` `8.0.0`, `@types/node` `24.19.5`, `@types/react` `19.3.4`, `@vitejs/plugin-react` `6.3.1`, `axe-core` `4.14.1`, `jsdom` `31.3.0`, `prettier` `3.10.3`, `vite` `8.4.4`, and `vitest` `5.1.2`), and remove the now-resolved Playwright `1.65.x` ignore rule from `.github/dependabot.yml`.
+- Update workflow Action commit pins (`actions/setup-node` `v7.2.0`, `actions/dependency-review-action` `v5.0.1`, `github/codeql-action` `v4.39.7`) and release via `pre-production` to `main`, resolving open PRs (#30, #35, #37, #38, #39).

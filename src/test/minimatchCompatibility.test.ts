@@ -31,7 +31,7 @@ describe("patched lint dependency compatibility", () => {
   });
 
   it("uses an official patched engine and contains no old registry minimatch packages", () => {
-    expect(require("@portfolio/minimatch-engine/package.json").version).toBe("11.0.4");
+    expect(require("@portfolio/minimatch-engine/package.json").version).toBe("11.0.13");
     const lock = JSON.parse(
       readFileSync(new URL("../../package-lock.json", import.meta.url), "utf8"),
     );
@@ -41,7 +41,7 @@ describe("patched lint dependency compatibility", () => {
     });
     expect(lock.packages["tooling/minimatch-compat"]).toMatchObject({
       name: "minimatch",
-      version: "11.0.4",
+      version: "11.0.13",
     });
     // A relative file override can audit clean while leaving broken parent links.
     expect(
@@ -56,7 +56,7 @@ describe("patched lint dependency compatibility", () => {
         entry.resolved.startsWith("https://registry.npmjs.org/minimatch/"),
     );
     expect(engines.length).toBeGreaterThan(0);
-    for (const entry of engines) expect(entry).toMatchObject({ version: "11.0.4" });
+    for (const entry of engines) expect(entry).toMatchObject({ version: "11.0.13" });
   });
 
   it("preserves the reusable predicate used by legacy import rules", () => {
@@ -74,9 +74,12 @@ describe("patched lint dependency compatibility", () => {
         "--max-old-space-size=128",
         "-e",
         'const { Minimatch } = require("minimatch");' +
-          'const pattern = Array.from({ length: 24 }, (_, i) => "**/../segment" + i).join("/") + "/file.ts";' +
-          "const matcher = new Minimatch(pattern, { optimizationLevel: 2, braceExpandMax: 16 });" +
-          "console.log(JSON.stringify(matcher.globParts.length));",
+          'const bounded = new Minimatch(Array.from({ length: 3 }, (_, i) => "**/../segment" + i).join("/") + "/file.ts", { optimizationLevel: 2, braceExpandMax: 16 });' +
+          'const oversizedPattern = Array.from({ length: 24 }, (_, i) => "**/../segment" + i).join("/") + "/file.ts";' +
+          "let rejected = null;" +
+          "try { new Minimatch(oversizedPattern, { optimizationLevel: 2, braceExpandMax: 16 }); } " +
+          "catch (error) { rejected = { name: error.name, message: error.message }; }" +
+          "console.log(JSON.stringify({ boundedCount: bounded.globParts.length, rejected }));",
       ],
       {
         cwd: fileURLToPath(new URL("../../", import.meta.url)),
@@ -84,8 +87,16 @@ describe("patched lint dependency compatibility", () => {
         timeout: 5_000,
       },
     );
-    expect(JSON.parse(output)).toBeGreaterThan(0);
-    expect(JSON.parse(output)).toBeLessThanOrEqual(16);
+    const result = JSON.parse(output) as {
+      boundedCount: number;
+      rejected: { name: string; message: string } | null;
+    };
+    expect(result.boundedCount).toBeGreaterThan(0);
+    expect(result.boundedCount).toBeLessThanOrEqual(16);
+    expect(result.rejected).toEqual({
+      name: "RangeError",
+      message: expect.stringContaining("too many patterns"),
+    });
   });
 
   it("still enforces import boundaries and React/accessibility rules with glob options", async () => {

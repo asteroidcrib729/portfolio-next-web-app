@@ -209,3 +209,11 @@ Status: remediated via version hold and Dependabot ignore rule.
 Dependabot `compatible-updates` PR #23 (and recreated PR #25) failed `Quality Gate` in `e2e/studio-accessibility.spec.ts` (`[firefox] exposes studio landmarks, labels and descriptions without axe violations`) with `locator.ariaSnapshot: Page crashed` on `/studio/posts/new`.
 
 Playwright `1.65.0` and `1.65.1` bundle Firefox `159.0` build `1572`, which triggers an upstream null-pointer crash (Mozilla Bug 2090055 / Playwright #43967 and #44135) when `ariaLabelledByElements` is read in both the page main world (`axe.run`) and Playwright's isolated world (`ariaSnapshot` on `PostEditor`'s `aria-labelledby` preview section). The upstream fix is targeted for Playwright `1.66`.
+
+## Dependency Security Follow-up: December 17, 2026
+
+### ISS-016: Transitive cross-spawn, effect, and minimatch Advisories Breaking Audits and Dependabot Updates
+
+Status: remediated via synchronized dependency, override, and lockfile updates on `pre-production`.
+
+Scheduled `Dependency Security` on `main` (and PR checks on #30, #35, #37, #38, #39) failed with `npm audit --package-lock-only --audit-level=moderate` reporting five vulnerabilities: `cross-spawn` `7.0.6` (`GHSA-ghv9-86vm-4v8m`, `GHSA-m6qr-m48x-3xhh`, `GHSA-w3gc-668g-rf8f`), `effect` `3.20.0` pinned by `@prisma/config@7.10.1` (`GHSA-7589-6fvf-x4pw`), and `minimatch` `11.0.4` (`GHSA-cf2h-pxjq-68xw`, `GHSA-c859-jr93-m5j4`, `GHSA-hqmv-qgp3-jx75`) across `@portfolio/minimatch-engine` and `@typescript-eslint/typescript-estree`. `Dependabot Updates` also failed (`security_update_dependency_not_found`) because Dependabot cannot automatically advance the custom `tooling/minimatch-compat` alias and parent-scoped `$minimatch` overrides.
