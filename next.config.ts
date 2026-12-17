@@ -30,10 +30,12 @@ export const securityHeaders = [
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
   {
     key: "Permissions-Policy",
-    value: "browsing-topics=(), camera=(), geolocation=(), microphone=(), payment=(), usb=()",
+    value: "camera=(), geolocation=(), microphone=(), payment=(), usb=()",
   },
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
 ];
+
+export const nonPageAssetHeaders = [{ key: "X-Robots-Tag", value: "noindex" }];
 
 export const resumePdfHeaders = [
   {
@@ -53,6 +55,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/(.*)", headers: securityHeaders },
       { source: "/resume/faraz-hussain-resume.pdf", headers: resumePdfHeaders },
+      { source: "/manifest.webmanifest", headers: nonPageAssetHeaders },
+      { source: "/opengraph-image", headers: nonPageAssetHeaders },
+      { source: "/favicon.ico", headers: nonPageAssetHeaders },
     ];
   },
 };

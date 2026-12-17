@@ -4,12 +4,7 @@ import { GeistMono } from "geist/font/mono";
 import { PrivacyAwareAnalytics } from "@/components/privacy/PrivacyAwareAnalytics";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { siteConfig } from "@/data/siteConfig";
-import {
-  getGoogleSiteVerification,
-  indexingRobots,
-  portfolioStructuredData,
-  serializeJsonLd,
-} from "@/lib/seo";
+import { getGoogleSiteVerification, indexingRobots } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,11 +19,11 @@ export const metadata: Metadata = {
   authors: [{ name: siteConfig.name }],
   creator: siteConfig.name,
   icons: {
-    icon: [{ url: "/signature-logo.svg", type: "image/svg+xml" }],
-    shortcut: "/signature-logo.svg",
-  },
-  alternates: {
-    canonical: "/",
+    icon: [
+      { url: "/signature-logo.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "32x32", type: "image/x-icon" },
+    ],
+    shortcut: "/favicon.ico",
   },
   robots: indexingRobots,
   verification: getGoogleSiteVerification(),
@@ -68,14 +63,6 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(portfolioStructuredData),
-          }}
-        />
-      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-200">
         <a
           href="#main-content"

@@ -59,7 +59,7 @@ export const portfolioStructuredData = {
       url: siteUrl,
       name: `${siteConfig.name} - ${siteConfig.title}`,
       description: siteConfig.description,
-      dateModified: "2026-10-30T00:00:00+05:00",
+      dateModified: "2026-12-17T00:00:00+05:00",
       inLanguage: "en",
       isPartOf: { "@id": websiteId },
       mainEntity: person,

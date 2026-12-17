@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/data/siteConfig";
 import { listPublishedPosts } from "@/lib/posts";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const lastModified = new Date("2026-10-29T00:00:00.000Z");
+  const lastModified = new Date("2026-12-17T00:00:00.000Z");
   const staticEntries = [
     ["/", 1],
     ["/blog", 0.8],

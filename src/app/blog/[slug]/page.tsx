@@ -8,13 +8,13 @@ import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { siteConfig } from "@/data/siteConfig";
 import { getPostSeo, getPublishedPost } from "@/lib/posts";
-import { createBlogPostStructuredData, serializeJsonLd } from "@/lib/seo";
+import { createBlogPostStructuredData, indexingRobots, serializeJsonLd } from "@/lib/seo";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 export const runtime = "nodejs";
 
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     description: seo.description,
     keywords: post.tags,
     alternates: { canonical: post.canonicalUrl || path },
-    robots: post.noIndex ? { index: false, follow: false } : undefined,
+    robots: post.noIndex ? { index: false, follow: false } : indexingRobots,
     openGraph: {
       type: "article",
       url: post.canonicalUrl || path,

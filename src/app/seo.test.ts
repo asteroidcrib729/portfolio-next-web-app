@@ -24,15 +24,15 @@ describe("search indexing metadata", () => {
     });
   });
 
-  it("publishes a crawlable host and absolute sitemap", async () => {
+  it("publishes a standards-compliant robots policy and absolute sitemap", async () => {
     const policy = robots();
     const entries = await sitemap();
 
     expect(policy).toMatchObject({
       rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/studio/"] },
-      host: siteConfig.url,
       sitemap: new URL("/sitemap.xml", siteConfig.url).toString(),
     });
+    expect(policy.host).toBeUndefined();
     expect(entries).toHaveLength(5);
     expect(entries.every((entry) => entry.url.startsWith(siteConfig.url))).toBe(true);
   });

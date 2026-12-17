@@ -16,10 +16,17 @@ export const metadata: Metadata = {
     url: "/blog",
     title: "Engineering Journal - Faraz Hussain",
     description: "Practical notes on building accessible, durable, product-quality software.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Engineering Journal - Faraz Hussain",
+    description: "Practical notes on building accessible, durable, product-quality software.",
+    images: ["/opengraph-image"],
   },
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 export const runtime = "nodejs";
 
 export default async function BlogIndexPage() {

@@ -9,6 +9,5 @@ export default function robots(): MetadataRoute.Robots {
       disallow: ["/api/", "/studio/"],
     },
     sitemap: new URL("/sitemap.xml", siteConfig.url).toString(),
-    host: siteConfig.url,
   };
 }
