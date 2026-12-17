@@ -29,6 +29,18 @@ Personal software engineering portfolio for **Faraz Hussain**, built with **Next
 | **[Job Finder Engine](https://github.com/asteroidcrib729/job-finder-app)**                  | Python 3.14, uv, Matcher 2.1, GitHub Actions, Discord Webhooks             | Scheduled 3-hour job scraper, deterministic scorer, 152 unit tests          | [Repository](https://github.com/asteroidcrib729/job-finder-app)           |
 | **[Pakistan Urban AQI](https://github.com/asteroidcrib729/urban-aqi-prediction)**           | Python 3.14, scikit-learn, Open-Meteo CAMS, ERA5, Folium                   | Next-day PM2.5 & winter smog forecasting across 30 Pakistani cities         | [Repository](https://github.com/asteroidcrib729/urban-aqi-prediction)     |
 
+## Architecture & Data Flow
+
+```mermaid
+flowchart LR
+  Visitor["Visitor Browser"] -->|HTTPS| NextApp["Next.js App Router (Vercel)"]
+  Editor["Authenticated Editor"] -->|"/studio (HMAC Cookie Session)"| NextApp
+  NextApp -->|"/blog, /studio Posts, /rss.xml & /sitemap.xml"| Postgres["PostgreSQL (Prisma + @prisma/adapter-pg)"]
+  NextApp -->|"POST /api/contact (RateLimitBucket)"| Postgres
+  NextApp -->|"Post-validation Email"| Resend["Resend API"]
+  Visitor -->|"Opt-out & GPC/DNT Events"| Analytics["Vercel Web Analytics"]
+```
+
 ## Key Engineering Features
 
 - **Project & Resume Presentation:** Interactive project category filters (`All work`, `Full Stack`, `Frontend`, `AI / Systems`), accessible full HTML resume at `/resume`, one-click named PDF download, and an inline same-origin PDF preview.
