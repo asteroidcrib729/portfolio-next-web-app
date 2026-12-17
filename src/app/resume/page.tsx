@@ -126,7 +126,7 @@ export default function ResumePage() {
               >
                 Download PDF <Download aria-hidden="true" className="h-4 w-4" />
               </a>
-              <Link
+              <a
                 href={resumePath}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -134,7 +134,7 @@ export default function ResumePage() {
               >
                 Open PDF <ExternalLink aria-hidden="true" className="h-4 w-4" />
                 <span className="sr-only"> (opens in a new tab)</span>
-              </Link>
+              </a>
             </div>
           </div>
 
