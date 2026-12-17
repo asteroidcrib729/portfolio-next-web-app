@@ -35,3 +35,9 @@ owners. No endorsement is implied.
 - Transformation: renamed and copied without content modification for same-origin web
   viewing and download
 - Rights: personal resume content retained by Faraz Hussain; all rights reserved
+
+## README showcase screenshots
+
+- Files: `development-plans/screenshots/home-desktop-light.png`, `development-plans/screenshots/home-desktop-dark.png`, `development-plans/screenshots/projects-desktop-light.png`, and `development-plans/screenshots/resume-desktop-light.png`
+- Source: original rendered application views captured locally via Playwright against the production Next.js build
+- Rights: original interface presentation retained by Faraz Hussain; all rights reserved
