@@ -46,6 +46,9 @@ const paths = [
   "/rss.xml",
   "/sitemap.xml",
   "/robots.txt",
+  "/favicon.ico",
+  "/opengraph-image",
+  "/manifest.webmanifest",
   "/studio",
   "/resume/faraz-hussain-resume.pdf",
 ];
@@ -58,6 +61,18 @@ for (const path of paths) {
   const resolved = new URL(result.url);
   if (!result.ok || resolved.origin !== siteUrl.origin) {
     failures.push(`${path}: expected same-origin HTTP 2xx; received ${result.status}`);
+    continue;
+  }
+  if (path === "/favicon.ico") {
+    if (!result.headers.get("content-type")?.includes("image/x-icon"))
+      failures.push(`${path}: expected image/x-icon content-type`);
+    if (result.headers.get("x-robots-tag") !== "noindex")
+      failures.push(`${path}: expected X-Robots-Tag: noindex`);
+    continue;
+  }
+  if (path === "/opengraph-image" || path === "/manifest.webmanifest") {
+    if (result.headers.get("x-robots-tag") !== "noindex")
+      failures.push(`${path}: expected X-Robots-Tag: noindex`);
     continue;
   }
   if (path.endsWith(".pdf")) {
@@ -83,8 +98,12 @@ for (const path of paths) {
     (!body.includes(`${siteUrl.origin}/blog`) || !body.includes(`${siteUrl.origin}/resume`))
   )
     failures.push("sitemap is missing journal/resume URLs");
-  if (path === "/robots.txt" && !body.includes(`Sitemap: ${siteUrl.origin}/sitemap.xml`))
-    failures.push("canonical sitemap discovery missing");
+  if (path === "/robots.txt") {
+    if (!body.includes(`Sitemap: ${siteUrl.origin}/sitemap.xml`))
+      failures.push("canonical sitemap discovery missing");
+    if (/^host:/im.test(body))
+      failures.push("robots.txt should not emit non-standard Host directive");
+  }
 }
 
 if (!html.includes('"@type":"WebSite"') || !html.includes('"name":"Faraz Hussain"'))

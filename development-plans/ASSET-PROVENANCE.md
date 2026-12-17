@@ -2,9 +2,9 @@
 
 ## Signature artwork
 
-- Files: `public/signature-logo.svg` and `src/components/common/SignatureLogo.tsx`
+- Files: `public/signature-logo.svg`, `src/components/common/SignatureLogo.tsx`, and `src/app/favicon.ico/route.ts`
 - Source: handwritten signature image supplied by Faraz Hussain, the portfolio owner
-- Transformation: manually refined vector outline derived from the supplied image
+- Transformation: manually refined vector outline derived from the supplied image (plus a static 32x32 PNG-in-ICO build render for `/favicon.ico`)
 - Rights: original personal mark retained by Faraz Hussain; all rights reserved
 - Embedded material: no raster image, external font, or third-party path is embedded
 

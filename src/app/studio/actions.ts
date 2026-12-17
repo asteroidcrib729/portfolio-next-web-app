@@ -99,7 +99,10 @@ export async function savePost(
   try {
     const prisma = getPrisma();
     const existing = input.id
-      ? await prisma.post.findUnique({ where: { id: input.id }, select: { publishedAt: true } })
+      ? await prisma.post.findUnique({
+          where: { id: input.id },
+          select: { publishedAt: true, slug: true },
+        })
       : null;
     const publishedAt =
       input.status === PostStatus.PUBLISHED ? (existing?.publishedAt ?? new Date()) : null;
@@ -108,6 +111,9 @@ export async function savePost(
       : await prisma.post.create({ data: { ...data, publishedAt } });
 
     revalidatePath("/blog");
+    if (existing?.slug && existing.slug !== post.slug) {
+      revalidatePath(`/blog/${existing.slug}`);
+    }
     revalidatePath(`/blog/${post.slug}`);
     revalidatePath("/sitemap.xml");
     revalidatePath("/rss.xml");

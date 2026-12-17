@@ -4,6 +4,7 @@ import { Download, ExternalLink } from "lucide-react";
 import { Container } from "@/components/common/Container";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { ResumePdfPreview } from "@/components/resume/ResumePdfPreview";
 
 const resumePath = "/resume/faraz-hussain-resume.pdf";
 
@@ -18,6 +19,14 @@ export const metadata: Metadata = {
     title: "Faraz Hussain - Software Engineering Resume",
     description:
       "Full-stack engineering experience, technical capabilities, and professional background.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Faraz Hussain - Software Engineering Resume",
+    description:
+      "Full-stack engineering experience, technical capabilities, and professional background.",
+    images: ["/opengraph-image"],
   },
 };
 
@@ -335,11 +344,7 @@ export default function ResumePage() {
                 Use Download PDF or Open PDF above if your browser disables embedded PDF viewing.
               </p>
             </div>
-            <iframe
-              src={`${resumePath}#view=FitH&toolbar=1`}
-              title="Faraz Hussain software engineering resume"
-              className="h-[75vh] min-h-[42rem] w-full bg-white"
-            />
+            <ResumePdfPreview src={resumePath} title="Faraz Hussain software engineering resume" />
             <p className="border-t border-border p-5 text-sm leading-6 text-muted-foreground">
               Inline PDF viewing depends on your browser. If the preview is unavailable,{" "}
               <a
