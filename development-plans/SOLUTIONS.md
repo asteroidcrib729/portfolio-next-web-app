@@ -253,3 +253,10 @@ Remove this compatibility layer when every lint consumer supports patched APIs n
 - Synchronize `tooling/minimatch-compat` (`version` and `@portfolio/minimatch-engine`), root `minimatch`, and `src/test/minimatchCompatibility.test.ts` to `11.0.13`, keeping `@typescript-eslint/typescript-estree` deduped onto the same patched baseline without modifying lint rules or audit thresholds.
 - Upgrade application and test dependencies to latest compatible stable versions (`next` and `eslint-config-next` `16.5.2`, `geist` `1.10.0`, `lucide-react` `1.93.0`, `motion` `15.0.3`, `tailwind-merge` `3.7.3`, `@playwright/test` `1.66.0`, `@testing-library/jest-dom` `8.0.0`, `@types/node` `24.19.5`, `@types/react` `19.3.4`, `@vitejs/plugin-react` `6.3.1`, `axe-core` `4.14.1`, `jsdom` `31.3.0`, `prettier` `3.10.3`, `vite` `8.4.4`, and `vitest` `5.1.2`), and remove the now-resolved Playwright `1.65.x` ignore rule from `.github/dependabot.yml`.
 - Update workflow Action commit pins (`actions/setup-node` `v7.2.0`, `actions/dependency-review-action` `v5.0.1`, `github/codeql-action` `v4.39.7`) and release via `pre-production` to `main`, resolving open PRs (#30, #35, #37, #38, #39).
+
+### SOL-017: Retire `tooling/minimatch-compat` via `typescript-eslint@8.76.0` and Native Resolution (Supersedes `SOL-013`)
+
+- Remove `tooling/minimatch-compat/`, `"workspaces"`, root `"minimatch"`, and the seven `$minimatch` override blocks from `package.json`, keeping `"@prisma/config": { "effect": "3.22.6" }`.
+- Update `typescript-eslint` to `8.76.0` in `package-lock.json` so `@typescript-eslint/typescript-estree` resolves directly to patched `minimatch@11.0.13`, while ESLint 9 and its plugins resolve naturally to `minimatch@3.1.5`.
+- Update `src/test/minimatchCompatibility.test.ts` to enforce native contract compatibility, absence of workspace/override links and vulnerable `minimatch` versions in `package-lock.json`, memory-bounded `11.0.13` preprocessing checks, and real ESLint rule execution.
+- Validate `npm ci`, `npm ls minimatch --all`, `npm audit --package-lock-only --audit-level=moderate`, and `npm run check:full`, then release through `pre-production` to `main`.

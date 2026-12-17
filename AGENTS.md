@@ -32,7 +32,7 @@ Prettier 3.10.3 supplies whole-project formatting through `npm run format` and r
 
 Use standard ASCII hyphens in prose and page metadata instead of typographic dashes or doubled-hyphen punctuation. Preserve required syntax in CLI options, CSS custom properties, SQL comments, and Markdown/Mermaid structures. The punctuation regression test scans tracked and non-ignored authored text, excluding binary files and the approved PDF.
 
-Build-time lint matching uses the private `tooling/minimatch-compat` workspace and the official minimatch 11.0.13 engine through an explicit npm alias. Keep the root dependency, parent-scoped overrides, workspace version and engine pin synchronized. Preserve its documented narrow compatibility contract and regression tests; do not force incompatible registry exports into legacy lint plugins or lower the dependency-audit threshold.
+Build-time lint matching uses native npm resolution without custom workspace adapters: `eslint@9` and its legacy plugins resolve to `minimatch@3.1.5`, while `typescript-eslint@8.76.0` (`@typescript-eslint/typescript-estree`) resolves to patched `minimatch@11.0.13`. Keep `src/test/minimatchCompatibility.test.ts` regression coverage and the moderate dependency-audit threshold intact without forcing incompatible registry exports into legacy lint plugins.
 
 All markdown files are verified to adhere strictly to markdownlint rules:
 
@@ -199,6 +199,12 @@ All markdown files are verified to adhere strictly to markdownlint rules:
 - Retained `eslint@9.39.5`, `typescript@5.9.3`, and `@types/node@24.x` per `.github/dependabot.yml` compatibility bounds (`eslint-config-next@16.5.2` and its lint plugins require ESLint 9 and TypeScript `<6.1.0`, and Node.js 24 is the runtime baseline).
 - Updated GitHub Actions commit pins across workflows to `actions/setup-node` `v7.2.0`, `actions/dependency-review-action` `v5.0.1`, and `github/codeql-action` `v4.39.7`.
 
+### Milestone 15: Retirement of the Custom minimatch Compatibility Workspace
+
+- Removed the temporary `tooling/minimatch-compat` workspace, root `"workspaces"`, root `"minimatch"`, and the seven parent-scoped `$minimatch` overrides in `package.json`, while retaining the scoped `"@prisma/config": { "effect": "3.22.6" }` override.
+- Upgraded `typescript-eslint` from `8.69.0` to `8.76.0` so `@typescript-eslint/typescript-estree` resolves `minimatch@11.0.13` directly via `^11.0.1`, while ESLint 9 and its legacy plugins resolve `minimatch@3.1.5` natively (no longer flagged after `GHSA-g3hv-75wg-m249` was narrowed upstream to `>= 7.0.0, < 11.0.1`).
+- Updated `src/test/minimatchCompatibility.test.ts`, `development-plans/THIRD_PARTY_NOTICES.md`, `development-plans/ISSUES.md`, `development-plans/SOLUTIONS.md`, and `development-plans/MEMORY.md` to verify native resolution, absence of override links, and real lint rule execution.
+
 ## 4. Current File Tree
 
 Local consolidation (October 30, 2026): `.local/` holds private environment snapshots in `env/`, Next.js output in `next/`, TypeScript incremental state in `cache/`, and Playwright/coverage reports in named subdirectories. Next.js, TypeScript, Playwright, Vitest, and ESLint configuration uses or excludes these paths as appropriate. Dependency resolution and generated source conventions retain `node_modules`, `next-env.d.ts`, and `src/generated/prisma` in their existing locations. The local migration manifest records verified file hashes without secret values.
@@ -288,7 +294,7 @@ The codebase passes all quality checks:
 
 - **Lint Check (`npm run lint`):** Clean exit (code 0) with zero ESLint errors or warnings.
 - **Type Check (`npm run typecheck`):** Clean exit (code 0) under strict TypeScript.
-- **Test Check (`npm run test`):** Forty-six content, interaction, route, privacy,
+- **Test Check (`npm run test`):** Forty-five content, interaction, route, privacy,
   accessibility, contrast, and security tests pass.
 - **Database Check:** Two PostgreSQL integration tests pass, covering concurrent quotas and expiry.
 - **Browser Check (`npm run test:e2e` with Preview credentials and `RUN_EDITORIAL_E2E=1`):** Nineteen local checks pass across Chromium, WebKit, and mobile Chromium; two duplicate keyboard traversals are skipped. The Linux hosted gate, including Firefox, also passes. This does not replace a human screen-reader listening test.

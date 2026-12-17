@@ -217,3 +217,9 @@ Playwright `1.65.0` and `1.65.1` bundle Firefox `159.0` build `1572`, which trig
 Status: remediated via synchronized dependency, override, and lockfile updates on `pre-production`.
 
 Scheduled `Dependency Security` on `main` (and PR checks on #30, #35, #37, #38, #39) failed with `npm audit --package-lock-only --audit-level=moderate` reporting five vulnerabilities: `cross-spawn` `7.0.6` (`GHSA-ghv9-86vm-4v8m`, `GHSA-m6qr-m48x-3xhh`, `GHSA-w3gc-668g-rf8f`), `effect` `3.20.0` pinned by `@prisma/config@7.10.1` (`GHSA-7589-6fvf-x4pw`), and `minimatch` `11.0.4` (`GHSA-cf2h-pxjq-68xw`, `GHSA-c859-jr93-m5j4`, `GHSA-hqmv-qgp3-jx75`) across `@portfolio/minimatch-engine` and `@typescript-eslint/typescript-estree`. `Dependabot Updates` also failed (`security_update_dependency_not_found`) because Dependabot cannot automatically advance the custom `tooling/minimatch-compat` alias and parent-scoped `$minimatch` overrides.
+
+### ISS-017: Retire Temporary minimatch Compatibility Workspace After Upstream Advisory Scope Narrowing
+
+Status: resolved; `tooling/minimatch-compat` and custom `$minimatch` overrides removed on `pre-production`.
+
+Upstream narrowed `GHSA-g3hv-75wg-m249` to `>= 7.0.0, < 11.0.1`, removing `3.1.5` from `npm audit` findings, while `typescript-eslint@8.76.0` moved `@typescript-eslint/typescript-estree` from `minimatch@^10.2.2` to `^11.0.1` (`11.0.13`). Retaining `tooling/minimatch-compat` and its `$minimatch` overrides was no longer necessary to pass `--audit-level=moderate` cleanly and caused `Dependabot Updates` failures on `minimatch`.

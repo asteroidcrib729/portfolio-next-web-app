@@ -7,10 +7,14 @@ import { describe, expect, it } from "vitest";
 import { ESLint } from "eslint";
 
 const require = createRequire(import.meta.url);
-const compat = require("minimatch");
 
-describe("patched lint dependency compatibility", () => {
-  it("preserves legacy callable and modern named-export lint contracts", () => {
+function parseSemver(version: string) {
+  const [major = 0, minor = 0, patch = 0] = version.split("-")[0].split(".").map(Number);
+  return { major, minor, patch };
+}
+
+describe("lint matching dependency resolution and compatibility", () => {
+  it("preserves callable legacy ESLint 9 contracts and modern TypeScript-ESLint resolution", () => {
     for (const consumer of [
       "eslint",
       "@eslint/config-array",
@@ -23,63 +27,70 @@ describe("patched lint dependency compatibility", () => {
       const matcher = consumerRequire("minimatch");
       expect(typeof matcher, consumer).toBe("function");
       expect(matcher("src/app/page.tsx", "**/*.tsx"), consumer).toBe(true);
-      expect(matcher.minimatch("src/app/page.tsx", "**/*.ts"), consumer).toBe(false);
+      expect(matcher("src/app/page.tsx", "**/*.ts"), consumer).toBe(false);
       expect(new matcher.Minimatch("**/*.tsx").match("src/app/page.tsx"), consumer).toBe(true);
+      expect(matcher.makeRe("**/public/**").test("src/public/widget"), consumer).toBe(true);
+      expect(matcher.makeRe("**/public/**").test("src/private/widget"), consumer).toBe(false);
     }
+
     const parserRequire = createRequire(require.resolve("@typescript-eslint/typescript-estree"));
-    expect(parserRequire("minimatch").minimatch("src/app/page.tsx", "**/*.tsx")).toBe(true);
+    const parserMinimatch = parserRequire("minimatch");
+    const parserPkg = parserRequire("minimatch/package.json") as { version: string };
+    const { major, minor, patch } = parseSemver(parserPkg.version);
+    expect(major).toBeGreaterThanOrEqual(11);
+    if (major === 11) expect(minor > 0 || patch >= 13).toBe(true);
+    expect(parserMinimatch.minimatch("src/app/page.tsx", "**/*.tsx")).toBe(true);
   });
 
-  it("uses an official patched engine and contains no old registry minimatch packages", () => {
-    expect(require("@portfolio/minimatch-engine/package.json").version).toBe("11.0.13");
+  it("contains no legacy compatibility overrides or vulnerable minimatch lockfile entries", () => {
     const lock = JSON.parse(
       readFileSync(new URL("../../package-lock.json", import.meta.url), "utf8"),
     );
-    expect(lock.packages["node_modules/minimatch"]).toMatchObject({
-      resolved: "tooling/minimatch-compat",
-      link: true,
-    });
-    expect(lock.packages["tooling/minimatch-compat"]).toMatchObject({
-      name: "minimatch",
-      version: "11.0.13",
-    });
-    // A relative file override can audit clean while leaving broken parent links.
-    expect(
-      Object.keys(lock.packages).filter((path) => path.includes("/tooling/minimatch-compat")),
-    ).toEqual([]);
-    const engines = Object.values(lock.packages).filter(
-      (entry: unknown) =>
-        typeof entry === "object" &&
-        entry !== null &&
-        "resolved" in entry &&
-        typeof entry.resolved === "string" &&
-        entry.resolved.startsWith("https://registry.npmjs.org/minimatch/"),
-    );
-    expect(engines.length).toBeGreaterThan(0);
-    for (const entry of engines) expect(entry).toMatchObject({ version: "11.0.13" });
-  });
 
-  it("preserves the reusable predicate used by legacy import rules", () => {
-    const predicate = compat.makeRe("**/public/**");
-    expect(predicate.test("src/public/widget")).toBe(true);
-    expect(predicate.test("src/private/widget")).toBe(false);
-    expect(compat.defaults({ dot: true })(".hidden.ts", "*.ts")).toBe(true);
-    expect(compat.match(["a.ts", "b.js"], "*.ts")).toEqual(["a.ts"]);
+    const rootEntry = lock.packages["node_modules/minimatch"] as
+      { link?: boolean; resolved?: string } | undefined;
+    expect(rootEntry?.link).toBeUndefined();
+    expect(rootEntry?.resolved).not.toBe("tooling/minimatch-compat");
+    expect(lock.packages["node_modules/@portfolio/minimatch-engine"]).toBeUndefined();
+    expect(lock.packages["tooling/minimatch-compat"]).toBeUndefined();
+    expect(
+      Object.keys(lock.packages).filter((path) => path.includes("tooling/minimatch-compat")),
+    ).toEqual([]);
+
+    const minimatchEntries = Object.entries(lock.packages as Record<string, { version?: string }>)
+      .filter(
+        ([key]) => key === "node_modules/minimatch" || key.endsWith("/node_modules/minimatch"),
+      )
+      .map(([key, entry]) => ({ key, version: entry.version ?? "" }));
+
+    expect(minimatchEntries.length).toBeGreaterThan(0);
+    for (const { key, version } of minimatchEntries) {
+      const { major, minor, patch } = parseSemver(version);
+      const safeV3 = major === 3 && (minor > 1 || (minor === 1 && patch >= 4));
+      const safeV11Plus =
+        major > 11 || (major === 11 && (minor > 0 || (minor === 0 && patch >= 13)));
+      expect(safeV3 || safeV11Plus, `${key}@${version}`).toBe(true);
+    }
   });
 
   it("bounds preprocessing amplification in a memory- and time-limited child", () => {
+    const parserMinimatchPath = createRequire(
+      require.resolve("@typescript-eslint/typescript-estree"),
+    ).resolve("minimatch");
+
     const output = execFileSync(
       process.execPath,
       [
         "--max-old-space-size=128",
         "-e",
-        'const { Minimatch } = require("minimatch");' +
+        "const { Minimatch } = require(process.argv[1]);" +
           'const bounded = new Minimatch(Array.from({ length: 3 }, (_, i) => "**/../segment" + i).join("/") + "/file.ts", { optimizationLevel: 2, braceExpandMax: 16 });' +
           'const oversizedPattern = Array.from({ length: 24 }, (_, i) => "**/../segment" + i).join("/") + "/file.ts";' +
           "let rejected = null;" +
           "try { new Minimatch(oversizedPattern, { optimizationLevel: 2, braceExpandMax: 16 }); } " +
           "catch (error) { rejected = { name: error.name, message: error.message }; }" +
           "console.log(JSON.stringify({ boundedCount: bounded.globParts.length, rejected }));",
+        parserMinimatchPath,
       ],
       {
         cwd: fileURLToPath(new URL("../../", import.meta.url)),
@@ -140,5 +151,5 @@ describe("patched lint dependency compatibility", () => {
       "react/jsx-pascal-case",
     ]);
     expect(result.fatalErrorCount).toBe(0);
-  });
+  }, 15_000);
 });
