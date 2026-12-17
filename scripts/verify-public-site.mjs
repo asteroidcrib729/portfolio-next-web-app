@@ -64,8 +64,9 @@ for (const path of paths) {
     continue;
   }
   if (path === "/favicon.ico") {
-    if (!result.headers.get("content-type")?.includes("image/x-icon"))
-      failures.push(`${path}: expected image/x-icon content-type`);
+    const contentType = result.headers.get("content-type") ?? "";
+    if (!/^image\/(?:x-icon|vnd\.microsoft\.icon)\b/i.test(contentType))
+      failures.push(`${path}: expected image/x-icon or image/vnd.microsoft.icon content-type`);
     if (result.headers.get("x-robots-tag") !== "noindex")
       failures.push(`${path}: expected X-Robots-Tag: noindex`);
     continue;
