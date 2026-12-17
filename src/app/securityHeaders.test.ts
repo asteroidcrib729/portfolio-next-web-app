@@ -20,12 +20,13 @@ describe("security headers", () => {
     expect(headers["Permissions-Policy"]).not.toContain("browsing-topics");
   });
 
-  it("allows the public resume to render only inside the same origin", async () => {
+  it("allows the public resume to render cleanly inside the same origin", async () => {
     const headers = Object.fromEntries(resumePdfHeaders.map(({ key, value }) => [key, value]));
     const configured = await nextConfig.headers?.();
 
     expect(configured?.[1]?.source).toBe("/resume/faraz-hussain-resume.pdf");
     expect(headers["Content-Security-Policy"]).toContain("frame-ancestors 'self'");
+    expect(headers["Content-Security-Policy"]).not.toContain("sandbox");
     expect(headers["X-Frame-Options"]).toBe("SAMEORIGIN");
     expect(headers["Content-Disposition"]).toContain("inline");
   });

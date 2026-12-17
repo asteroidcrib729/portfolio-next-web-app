@@ -40,7 +40,7 @@ export const nonPageAssetHeaders = [{ key: "X-Robots-Tag", value: "noindex" }];
 export const resumePdfHeaders = [
   {
     key: "Content-Security-Policy",
-    value: "default-src 'none'; frame-ancestors 'self'; sandbox",
+    value: "default-src 'none'; frame-ancestors 'self'",
   },
   { key: "Content-Disposition", value: 'inline; filename="Faraz-Hussain-Resume.pdf"' },
   { key: "X-Content-Type-Options", value: "nosniff" },
