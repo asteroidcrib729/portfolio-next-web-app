@@ -2,13 +2,13 @@
 
 ## 1. Technical Baseline
 
-- **Framework:** Next.js 16.5.2 (App Router, Turbopack)
+- **Framework:** Next.js 16.5.3 (App Router, Turbopack)
 - **Runtime & UI Library:** React 19.3.1 & React DOM 19.3.1
 - **Compiler:** React Compiler enabled (`reactCompiler: true` in `next.config.ts`)
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/postcss`, `tailwindcss: ^4`)
 - **Language:** TypeScript 5.9 (`strict` mode)
 - **Theme System:** `next-themes` v0.4.6 (`class` dark/light mode with zero-flicker hydration)
-- **Icons & Motion:** `lucide-react` v1.93.0, `react-icons` v5.7.0, `motion` v15.0.3
+- **Icons & Motion:** `lucide-react` v1.94.0, `react-icons` v5.7.0, `motion` v15.0.3
 - **Fonts:** Self-hosted Geist Sans and Geist Mono via `geist` v1.10.0
 - **Persistence:** Prisma ORM/Client v7.10.1 with isolated PostgreSQL database projects
 - **Testing & CI:** Vitest v5, Testing Library, jsdom, axe-core, Playwright, GitHub Actions
@@ -33,6 +33,7 @@ Markdown files follow markdownlint spacing rules (**MD022**, **MD032**, **MD012*
 
 - **Milestones 1-15:** Archived cleanly in [development-plans/MILESTONE-LOG.md](development-plans/MILESTONE-LOG.md).
 - **Milestone 16 (Audit Remediation & Showcase Launch):** Deleted the three stale Dependabot branches and merged local tracking branch, replaced placeholder self-cards in `src/data/siteConfig.ts` with 8 verified shipped repositories and category filtering in `src/components/sections/Projects.tsx`, added an accessible HTML resume section above the PDF preview on `/resume`, overhauled `README.md` with light/dark desktop screenshots, and streamlined this root file while preserving governance rules.
+- **Milestone 17 (Dependabot Resolution & `mysql2` Security Override):** Merged Dependabot PRs `#47` (`next` and `eslint-config-next` `16.5.3`) and `#48` (`lucide-react` `^1.94.0` and `@playwright/test` `1.66.1`) with stale branch deletion, and added a scoped `"prisma": { "mysql2": "3.27.0" }` override in `package.json` to remediate `GHSA-f763-mv98-7rv9` (Dependabot alert `#52`) while retaining stable `prisma@7.10.1`.
 
 ---
 
