@@ -260,3 +260,12 @@ Remove this compatibility layer when every lint consumer supports patched APIs n
 - Update `typescript-eslint` to `8.76.0` in `package-lock.json` so `@typescript-eslint/typescript-estree` resolves directly to patched `minimatch@11.0.13`, while ESLint 9 and its plugins resolve naturally to `minimatch@3.1.5`.
 - Update `src/test/minimatchCompatibility.test.ts` to enforce native contract compatibility, absence of workspace/override links and vulnerable `minimatch` versions in `package-lock.json`, memory-bounded `11.0.13` preprocessing checks, and real ESLint rule execution.
 - Validate `npm ci`, `npm ls minimatch --all`, `npm audit --package-lock-only --audit-level=moderate`, and `npm run check:full`, then release through `pre-production` to `main`.
+
+## Dependency Security Follow-up: December 22, 2026
+
+### SOL-018: Scoped mysql2 Override for Prisma CLI Without Downgrading Prisma
+
+- Merge Dependabot PRs `#47` (`next` and `eslint-config-next` `16.5.3`) and `#48` (`lucide-react` `^1.94.0` and `@playwright/test` `1.66.1`) into `pre-production` and delete their remote Dependabot branches.
+- Add `"prisma": { "mysql2": "3.27.0" }` under root `overrides` in `package.json` alongside `"@prisma/config": { "effect": "3.22.6" }` so `prisma@7.10.1` resolves patched `mysql2@3.27.0` instead of vulnerable `3.24.4` without downgrading to `prisma@6.19.3` or adopting `8.0.0-rc.45`.
+- Note that this portfolio uses PostgreSQL (`@prisma/adapter-pg`), keeping `mysql2` scoped strictly to `prisma` dev CLI dependencies. Revisit or remove the override once a stable Prisma release natively requires `mysql2 >= 3.25.0`.
+- Validate `npm audit --package-lock-only --audit-level=moderate`, `npm ls mysql2`, `npx prisma validate`, `npx prisma generate`, `npm run lint:workflows`, `npm run security:secrets`, and `npm run check:full`, then release from `pre-production` to `main`.
