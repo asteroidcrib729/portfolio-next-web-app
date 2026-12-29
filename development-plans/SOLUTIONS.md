@@ -269,3 +269,12 @@ Remove this compatibility layer when every lint consumer supports patched APIs n
 - Add `"prisma": { "mysql2": "3.27.0" }` under root `overrides` in `package.json` alongside `"@prisma/config": { "effect": "3.22.6" }` so `prisma@7.10.1` resolves patched `mysql2@3.27.0` instead of vulnerable `3.24.4` without downgrading to `prisma@6.19.3` or adopting `8.0.0-rc.45`.
 - Note that this portfolio uses PostgreSQL (`@prisma/adapter-pg`), keeping `mysql2` scoped strictly to `prisma` dev CLI dependencies. Revisit or remove the override once a stable Prisma release natively requires `mysql2 >= 3.25.0`.
 - Validate `npm audit --package-lock-only --audit-level=moderate`, `npm ls mysql2`, `npx prisma validate`, `npx prisma generate`, `npm run lint:workflows`, `npm run security:secrets`, and `npm run check:full`, then release from `pre-production` to `main`.
+
+## Dependency Security Follow-up: December 29, 2026
+
+### SOL-019: Hold Prisma on 7.x and Merge Compatible Updates
+
+- Merge Dependabot PR `#51` (`lucide-react` `^1.96.0`, `@vitejs/plugin-react` `^6.4.0`, `vite` `^8.4.6`) into `pre-production` and delete its remote branch.
+- Close Dependabot PR `#50` (`prisma` `7.10.1 -> 8.0.1`) and delete its remote branch rather than merging a breaking CLI rewrite or vulnerable `tar@7.5.24` dependency tree.
+- Add `version-update:semver-major` ignore rules for `prisma` and `@prisma/*` in `.github/dependabot.yml` so Dependabot stays on `7.x` until an intentional Prisma 8 migration when client/adapter packages support it.
+- Verify `npm ci`, `npm audit --package-lock-only --audit-level=moderate`, `npm run lint:workflows`, `npm run security:secrets`, and `npm run check`, then release from `pre-production` to `main`.
