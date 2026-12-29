@@ -233,3 +233,11 @@ Status: resolved via scoped `overrides` in `package.json`; released through `pre
 Both scheduled `Dependency Security` (run `#87` on `main`, `npm audit --package-lock-only --audit-level=moderate`) and `Dependabot Updates` (run `#59` on `main`, `npm_and_yarn in /. for mysql2 - Update #1811218121`) failed on [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9) (High severity SQL injection under `NO_BACKSLASH_ESCAPES`, Dependabot alert `#52` affecting `mysql2 <= 3.24.6`).
 
 `prisma@7.10.1` pins exact `"mysql2": "3.24.4"` (and Prisma 8 remains a release candidate at `8.0.0-rc.45`), so `npm audit` offered only a breaking downgrade to `prisma@6.19.3`, which Dependabot rejected with `security_update_not_possible` (`downgrades_dependencies`). See SOL-018.
+
+## Dependency Security Follow-up: December 29, 2026
+
+### ISS-019: Prisma 8.0.1 Major Bump Breaking postinstall, Vercel Preview, and Dependency Security
+
+Status: resolved by closing PR `#50`, deleting its branch, and ignoring Prisma major bumps in `.github/dependabot.yml`.
+
+Dependabot PR `#50` bumped only `prisma` from `7.10.1` to `8.0.1` while `@prisma/client` and `@prisma/adapter-pg` remained at `7.10.1` (`latest`). Both Vercel preview deployment `dpl_8u6jRbtM7Af587DxiiXqRKXJZnbU` and `Quality Gate` run `52222946752` failed in `postinstall` (`npm error code 2`) with `[CLI.V7_COMMAND] prisma generate is a Prisma 7 command and is not available in Prisma 8`. `Dependency Security` run `52222946618` also failed because `prisma@8.0.1` introduced `tar@7.5.24` (`<= 8.0.1`, 22 high-severity advisories). See SOL-019.
